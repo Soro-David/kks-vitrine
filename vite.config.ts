@@ -1,0 +1,101 @@
+import path from 'node:path';
+import inertia from '@inertiajs/vite';
+import { wayfinder } from '@laravel/vite-plugin-wayfinder';
+import tailwindcss from '@tailwindcss/vite';
+import vue from '@vitejs/plugin-vue';
+import laravel from 'laravel-vite-plugin';
+import { bunny } from 'laravel-vite-plugin/fonts';
+import { defineConfig, lazyPlugins } from 'vite-plus';
+
+export default defineConfig({
+    resolve: {
+        alias: {
+            '@/components/ui': path.resolve(
+                __dirname,
+                'resources/js/Shared/ui',
+            ),
+            '@/components': path.resolve(
+                __dirname,
+                'resources/js/Shared/Components',
+            ),
+            '@/composables': path.resolve(
+                __dirname,
+                'resources/js/Core/composables',
+            ),
+            '@/lib': path.resolve(__dirname, 'resources/js/Core/lib'),
+            '@/types': path.resolve(__dirname, 'resources/js/Core/types'),
+            '@/layouts': path.resolve(__dirname, 'resources/js/Layouts'),
+            '@': path.resolve(__dirname, 'resources/js'),
+        },
+    },
+    plugins: lazyPlugins(() => [
+        laravel({
+            input: ['resources/css/app.css', 'resources/js/app.ts'],
+            refresh: true,
+            fonts: [
+                bunny('Outfit', {
+                    weights: [300, 400, 500, 600, 700, 800],
+                }),
+            ],
+        }),
+        inertia(),
+        tailwindcss(),
+        vue({
+            template: {
+                transformAssetUrls: {
+                    base: null,
+                    includeAbsolute: false,
+                },
+            },
+        }),
+        wayfinder({
+            formVariants: true,
+        }),
+    ]),
+    server: {
+        watch: {
+            ignored: [
+                '**/.agents/**',
+                '**/.claude/**',
+                '**/.cursor/**',
+                '**/.junie/**',
+                '**/vendor/**',
+            ],
+        },
+    },
+    lint: {
+        ignorePatterns: [
+            'vendor/**',
+            'node_modules/**',
+            'public/**',
+            'bootstrap/ssr/**',
+            'tailwind.config.js',
+            'resources/js/actions/**',
+            'resources/js/Shared/ui/*',
+            'resources/js/routes/**',
+            'resources/js/wayfinder/**',
+        ],
+        options: {
+            denyWarnings: true,
+            typeAware: true,
+        },
+    },
+    fmt: {
+        printWidth: 80,
+        tabWidth: 4,
+        singleQuote: true,
+        semi: true,
+        singleAttributePerLine: false,
+        htmlWhitespaceSensitivity: 'css',
+        ignorePatterns: [
+            '.github/**',
+            'composer.json',
+            'resources/js/Shared/ui/*',
+            'resources/views/mail/*',
+        ],
+        sortTailwindcss: {
+            functions: ['clsx', 'cn', 'cva'],
+            stylesheet: 'resources/css/app.css',
+        },
+    },
+});
