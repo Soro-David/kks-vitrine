@@ -93,9 +93,11 @@ const cards = computed<ContactAssuranceCard[]>(() => [
                     </span>
 
                     <span
-                        class="flex size-12 shrink-0 items-center justify-center rounded-full border border-slate-200/80 bg-white text-[#131b2e] shadow-[0_6px_16px_-4px_rgba(19,27,46,0.08)] transition-transform duration-300 group-hover:scale-105 group-hover:border-[#364885] group-hover:text-[#364885] sm:size-13"
+                        class="flex size-12 shrink-0 items-center justify-center rounded-full border border-slate-200/80 bg-white text-[#131b2e] shadow-[0_6px_16px_-4px_rgba(19,27,46,0.08)] transition-all duration-300 group-hover:scale-105 group-hover:border-[#364885] group-hover:bg-[#364885] group-hover:text-white group-hover:shadow-[0_10px_24px_-6px_rgba(54,72,133,0.55)] sm:size-13"
                     >
-                        <ArrowUpRight class="size-4 stroke-[1.75]" />
+                        <ArrowUpRight
+                            class="size-4 stroke-[1.75] transition-transform duration-300 group-hover:rotate-45"
+                        />
                     </span>
                 </a>
 
@@ -114,33 +116,29 @@ const cards = computed<ContactAssuranceCard[]>(() => [
 
         <!-- Part 2 (Screen 4): Three White Commitment Cards -->
         <div
-            class="mx-auto mt-16 max-w-[1380px] px-6 pb-8 sm:mt-24 sm:px-10 lg:px-12"
+            class="mx-auto mt-16 max-w-[1760px] px-4 pb-8 sm:mt-24 sm:px-5 lg:px-6"
         >
-            <div class="grid gap-7 lg:grid-cols-3">
+            <div class="grid items-stretch gap-5 lg:grid-cols-3">
                 <RevealOnScroll
                     v-for="(card, idx) in cards"
                     :key="card.id"
                     :delay="idx * 160"
                     :duration="1450"
+                    class="h-full"
                 >
                     <article
-                        class="group relative flex min-h-[340px] flex-col justify-between overflow-hidden rounded-[32px] border border-white/95 bg-white p-9 shadow-[0_18px_45px_-18px_rgba(19,27,46,0.06)] transition-all duration-500 hover:-translate-y-1.5 hover:shadow-[0_28px_60px_-16px_rgba(19,27,46,0.12)] sm:min-h-[365px] sm:p-11"
+                        class="group relative flex h-full min-h-[290px] flex-col justify-start overflow-hidden rounded-[28px] border border-white/95 bg-white px-8 pt-7 pb-4 shadow-[0_18px_45px_-18px_rgba(19,27,46,0.06)] transition-all duration-500 hover:-translate-y-1.5 hover:shadow-[0_28px_60px_-16px_rgba(19,27,46,0.12)] sm:min-h-[305px] sm:px-10 sm:pt-8 sm:pb-5"
                     >
-                        <!-- Subtle Dot-Matrix Texture in Top-Right Corner of Each Card -->
-                        <div
-                            class="pointer-events-none absolute top-0 right-0 size-48 bg-[radial-gradient(#94a3b8_1.15px,transparent_1.15px)] [mask-image:radial-gradient(circle_at_top_right,black_25%,transparent_72%)] [background-size:13px_13px] opacity-30 transition-opacity duration-500 group-hover:opacity-55"
-                        />
-
                         <!-- Top-Left Soft Circle Icon Badge -->
                         <div
-                            class="relative z-10 flex size-16 items-center justify-center rounded-full bg-[#edf1f9] text-[#1d274b] transition-transform duration-500 group-hover:scale-105"
+                            class="relative z-10 flex size-[52px] items-center justify-center rounded-full bg-[#edf1f9] text-[#1d274b] transition-all duration-300 group-hover:scale-105 group-hover:bg-[#222d54] group-hover:text-white group-hover:shadow-[0_12px_24px_-8px_rgba(34,45,84,0.45)]"
                         >
                             <!-- Icon 1: 8-Spoke Asterisk / Star (*) -->
                             <svg
                                 v-if="card.id === 'reponse'"
                                 viewBox="0 0 24 24"
                                 fill="none"
-                                class="size-5"
+                                class="size-6"
                                 stroke="currentColor"
                                 stroke-width="1.6"
                                 stroke-linecap="round"
@@ -156,7 +154,7 @@ const cards = computed<ContactAssuranceCard[]>(() => [
                                 v-else-if="card.id === 'devis'"
                                 viewBox="0 0 24 24"
                                 fill="none"
-                                class="size-5"
+                                class="size-6"
                                 stroke="currentColor"
                                 stroke-width="1.6"
                                 stroke-linecap="round"
@@ -173,7 +171,7 @@ const cards = computed<ContactAssuranceCard[]>(() => [
                                 v-else
                                 viewBox="0 0 24 24"
                                 fill="none"
-                                class="size-5"
+                                class="size-6"
                                 stroke="currentColor"
                                 stroke-width="1.6"
                                 stroke-linecap="round"
@@ -185,14 +183,14 @@ const cards = computed<ContactAssuranceCard[]>(() => [
                         </div>
 
                         <!-- Bottom Title & Description -->
-                        <div class="relative z-10 mt-12">
+                        <div class="relative z-10 mt-auto pt-16">
                             <h3
-                                class="text-[26px] leading-[1.22] font-normal tracking-[-0.02em] text-[#131b2e] sm:text-[28px]"
+                                class="text-[25px] leading-[1.22] font-normal tracking-[-0.02em] text-[#131b2e] sm:text-[28px]"
                             >
                                 {{ card.title }}
                             </h3>
                             <p
-                                class="mt-3.5 max-w-[345px] text-[18px] leading-[1.6] font-normal text-[#5a6578] sm:text-[20px]"
+                                class="mt-2 max-w-[520px] text-[18px] leading-[1.55] font-normal text-[#5a6578] sm:text-[19px]"
                             >
                                 {{ card.description }}
                             </p>

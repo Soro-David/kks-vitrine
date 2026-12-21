@@ -77,23 +77,19 @@ const values = computed<ValuePillarCard[]>(() => [
 
         <!-- Part 2 (Screen 3): Three White Value Cards (01 Clarté, 02 Exigence, 03 Proximité) -->
         <div
-            class="mx-auto mt-20 max-w-[1380px] px-6 sm:mt-28 sm:px-10 lg:px-12"
+            class="mx-auto mt-20 max-w-[1760px] px-4 sm:mt-28 sm:px-5 lg:px-6"
         >
-            <div class="grid gap-7 lg:grid-cols-3">
+            <div class="grid items-stretch gap-5 lg:grid-cols-3">
                 <RevealOnScroll
                     v-for="(item, idx) in values"
                     :key="item.num"
                     :delay="idx * 160"
                     :duration="1450"
+                    class="h-full"
                 >
                     <article
-                        class="group relative flex min-h-[345px] flex-col justify-between overflow-hidden rounded-[32px] border border-white/95 bg-white p-9 shadow-[0_18px_45px_-18px_rgba(19,27,46,0.06)] transition-all duration-500 hover:-translate-y-1.5 hover:shadow-[0_28px_60px_-16px_rgba(19,27,46,0.12)] sm:min-h-[370px] sm:p-11"
+                        class="group relative flex h-full min-h-[290px] flex-col justify-start overflow-hidden rounded-[28px] border border-white/95 bg-white px-8 pt-7 pb-4 shadow-[0_18px_45px_-18px_rgba(19,27,46,0.06)] transition-all duration-500 hover:-translate-y-1.5 hover:shadow-[0_28px_60px_-16px_rgba(19,27,46,0.12)] sm:min-h-[305px] sm:px-10 sm:pt-8 sm:pb-5"
                     >
-                        <!-- Subtle Dot-Matrix Texture in Top-Right Corner of Each Card -->
-                        <div
-                            class="pointer-events-none absolute top-0 right-0 size-48 bg-[radial-gradient(#94a3b8_1.15px,transparent_1.15px)] [mask-image:radial-gradient(circle_at_top_right,black_25%,transparent_72%)] [background-size:13px_13px] opacity-30 transition-opacity duration-500 group-hover:opacity-55"
-                        />
-
                         <!-- Top-Left Number ("01", "02", "03") -->
                         <div class="relative z-10">
                             <span
@@ -104,14 +100,14 @@ const values = computed<ValuePillarCard[]>(() => [
                         </div>
 
                         <!-- Bottom Title & Description -->
-                        <div class="relative z-10 mt-14">
+                        <div class="relative z-10 mt-auto pt-16">
                             <h3
                                 class="text-[36px] leading-[1.15] font-normal tracking-[-0.025em] text-[#131b2e] sm:text-[42px]"
                             >
                                 {{ item.title }}
                             </h3>
                             <p
-                                class="mt-4 max-w-[345px] text-[18px] leading-[1.6] font-normal text-[#5a6578] sm:text-[20px]"
+                                class="mt-2 max-w-[520px] text-[18px] leading-[1.55] font-normal text-[#5a6578] sm:text-[19px]"
                             >
                                 {{ item.description }}
                             </p>

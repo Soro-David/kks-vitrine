@@ -1,11 +1,111 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
 import { ArrowUpRight } from '@lucide/vue';
-import { computed } from 'vue';
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
 import { useVitrineContent } from '@/Core/composables/useVitrineContent';
 import RevealOnScroll from '@/Shared/Components/RevealOnScroll.vue';
 
 const { field, itemText } = useVitrineContent('vision-methode');
+
+const visionStatement = computed(() =>
+    field(
+        'vision_statement',
+        'Au-delà du code, nous suivons vos performances, optimisons votre quotidien et construisons avec vous des solutions qui durent.',
+    ),
+);
+
+const visionWords = computed(() =>
+    visionStatement.value.trim().split(/\s+/).filter(Boolean),
+);
+
+const visionHeadingEl = ref<HTMLHeadingElement | null>(null);
+const wordFullVisibility = ref<boolean[]>([]);
+let rafId: number | null = null;
+
+function updateVisionLines() {
+    rafId = null;
+
+    if (typeof window === 'undefined' || !visionHeadingEl.value) {
+        return;
+    }
+
+    const spans = Array.from(
+        visionHeadingEl.value.querySelectorAll<HTMLSpanElement>(
+            '[data-vision-word]',
+        ),
+    );
+    if (!spans.length) {
+        return;
+    }
+
+    const vh = window.innerHeight || 1;
+    const isNearPageBottom =
+        window.scrollY + vh >= document.documentElement.scrollHeight - 20;
+
+    const lines: { indices: number[]; top: number; bottom: number }[] = [];
+
+    spans.forEach((span, idx) => {
+        const rect = span.getBoundingClientRect();
+        const currentLine = lines[lines.length - 1];
+
+        if (currentLine && Math.abs(rect.top - currentLine.top) <= 10) {
+            currentLine.indices.push(idx);
+            currentLine.top = Math.min(currentLine.top, rect.top);
+            currentLine.bottom = Math.max(currentLine.bottom, rect.bottom);
+        } else {
+            lines.push({
+                indices: [idx],
+                top: rect.top,
+                bottom: rect.bottom,
+            });
+        }
+    });
+
+    const nextVisibility = new Array<boolean>(spans.length).fill(false);
+
+    for (const line of lines) {
+        const isLineFullyVisible =
+            line.bottom <= vh || (isNearPageBottom && line.top < vh);
+
+        for (const idx of line.indices) {
+            nextVisibility[idx] = isLineFullyVisible;
+        }
+    }
+
+    wordFullVisibility.value = nextVisibility;
+}
+
+function scheduleVisionLinesUpdate() {
+    if (rafId !== null) {
+        return;
+    }
+    rafId = requestAnimationFrame(updateVisionLines);
+}
+
+watch(visionWords, () => {
+    nextTick(() => {
+        scheduleVisionLinesUpdate();
+    });
+});
+
+onMounted(() => {
+    scheduleVisionLinesUpdate();
+    window.addEventListener('scroll', scheduleVisionLinesUpdate, {
+        passive: true,
+    });
+    window.addEventListener('resize', scheduleVisionLinesUpdate, {
+        passive: true,
+    });
+});
+
+onUnmounted(() => {
+    window.removeEventListener('scroll', scheduleVisionLinesUpdate);
+    window.removeEventListener('resize', scheduleVisionLinesUpdate);
+    if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+    }
+});
 
 interface MethodStep {
     num: string;
@@ -76,18 +176,28 @@ const steps = computed<MethodStep[]>(() => [
                     </p>
                 </RevealOnScroll>
 
-                <RevealOnScroll :delay="150" :duration="1500" distance="lg">
-                    <h2
-                        class="mt-6 max-w-[1160px] text-[34px] leading-[1.16] font-normal tracking-[-0.03em] text-[#131b2e] sm:text-[47px] md:text-[55px] lg:text-[61px]"
+                <h2
+                    ref="visionHeadingEl"
+                    class="mt-6 max-w-[1160px] text-[34px] leading-[1.16] font-normal tracking-[-0.03em] sm:text-[47px] md:text-[55px] lg:text-[61px]"
+                >
+                    <template
+                        v-for="(word, idx) in visionWords"
+                        :key="`${idx}-${word}`"
                     >
-                        {{
-                            field(
-                                'vision_statement',
-                                'Au-delà du code, nous suivons vos performances, optimisons votre quotidien et construisons avec vous des solutions qui durent.',
-                            )
-                        }}
-                    </h2>
-                </RevealOnScroll>
+                        <span
+                            data-vision-word
+                            class="transition-colors duration-300 ease-out"
+                            :class="
+                                wordFullVisibility[idx]
+                                    ? 'text-[#131b2e]'
+                                    : 'text-[#94a3b8]'
+                            "
+                            >{{ word }}</span
+                        ><template v-if="idx < visionWords.length - 1"
+                            >{{ ' ' }}</template
+                        >
+                    </template>
+                </h2>
             </div>
 
             <!-- Screen 10: NOTRE MÉTHODE Header -->

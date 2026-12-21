@@ -458,8 +458,8 @@ class SiteSectionSeeder extends Seeder
                 ],
                 'items' => [
                     ['id' => 'step-1', 'meta' => 'QUI ÊTES-VOUS ?', 'subtitle' => 'FAISONS CONNAISSANCE', 'title' => 'À qui avons-nous le plaisir de parler ?', 'labels' => ['meta' => 'Tag en haut à droite', 'subtitle' => 'Sur-titre', 'title' => 'Question de l’étape']],
-                    ['id' => 'step-2', 'meta' => 'VOTRE BESOIN', 'subtitle' => 'NATURE DU PROJET', 'title' => 'Quel type de solution souhaitez-vous construire ?', 'labels' => ['meta' => 'Tag en haut à droite', 'subtitle' => 'Sur-titre', 'title' => 'Question de l’étape']],
-                    ['id' => 'step-3', 'meta' => 'VOTRE VISION', 'subtitle' => 'DERNIÈRE ÉTAPE', 'title' => 'Racontez-nous votre projet en quelques mots.', 'labels' => ['meta' => 'Tag en haut à droite', 'subtitle' => 'Sur-titre', 'title' => 'Question de l’étape']],
+                    ['id' => 'step-2', 'meta' => 'VOTRE PROJET', 'subtitle' => 'CADRONS VOTRE BESOIN', 'title' => 'Quel projet souhaitez-vous faire avancer ?', 'labels' => ['meta' => 'Tag en haut à droite', 'subtitle' => 'Sur-titre', 'title' => 'Question de l’étape']],
+                    ['id' => 'step-3', 'meta' => 'NOUS SOMMES CURIEUX', 'subtitle' => 'UNE DERNIÈRE CHOSE', 'title' => 'Racontez-nous ce que vous avez en tête.', 'labels' => ['meta' => 'Tag en haut à droite', 'subtitle' => 'Sur-titre', 'title' => 'Question de l’étape']],
                 ],
             ],
 

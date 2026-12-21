@@ -23,8 +23,9 @@ class StoreContactMessageRequest extends FormRequest
             'phone' => ['nullable', 'string', 'max:60'],
             'project_types' => ['required', 'array', 'min:1'],
             'project_types.*' => ['required', 'string', 'max:120'],
+            'timeline' => ['nullable', 'string', 'max:120'],
             'budget_range' => ['nullable', 'string', 'max:120'],
-            'message' => ['required', 'string', 'min:5', 'max:5000'],
+            'message' => ['nullable', 'string', 'min:5', 'max:5000'],
         ];
     }
 

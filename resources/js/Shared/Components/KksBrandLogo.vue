@@ -32,8 +32,8 @@ const props = withDefaults(
                 cn(
                     'w-auto object-contain transition-transform duration-300',
                     variant === 'stacked'
-                        ? 'h-16 sm:h-20 lg:h-24'
-                        : 'h-11 sm:h-13',
+                        ? 'h-12 sm:h-16 lg:h-[76px]'
+                        : 'h-9 sm:h-11',
                     light ? 'brightness-0 invert' : '',
                 )
             "

@@ -29,7 +29,7 @@ const phoneDisplay = computed(
         :src="qrImageUrl"
         :alt="`QR Code WhatsApp KKS Technologies (${phoneDisplay})`"
         draggable="false"
-        loading="lazy"
+        loading="eager"
         :class="cn('size-full object-contain', props.class)"
     />
 </template>

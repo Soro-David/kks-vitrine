@@ -13,10 +13,10 @@ const { field } = useVitrineContent('hero');
 
 <template>
     <section
-        class="relative flex min-h-screen w-full flex-col justify-between overflow-hidden bg-[#edf1f8] pb-24 lg:h-screen lg:pb-8"
+        class="relative flex min-h-screen w-full flex-col justify-between overflow-hidden bg-[#f3f6fb] pb-24 lg:pb-10"
     >
-        <!-- High-res Hero Background Photo + Soft Light Overlay + Dot Matrix -->
-        <div class="pointer-events-none absolute inset-0 z-0 bg-[#eef2f9]">
+        <!-- High-res Hero Background Photo + Atmospheric Lavender-Blue Light Veil + Dot Matrix -->
+        <div class="pointer-events-none absolute inset-0 z-0 bg-[#f3f6fb]">
             <img
                 v-if="field('background_image', '/images/hero-kks.jpg')"
                 :src="field('background_image', '/images/hero-kks.jpg')"
@@ -28,14 +28,27 @@ const { field } = useVitrineContent('hero');
                         : 'translate-y-12 scale-110 opacity-0'
                 "
             />
+            <!-- Soft daylight blue-white overlay keeping the photo visible -->
             <div
-                class="absolute inset-0 bg-gradient-to-r from-[#eef3fa]/96 via-[#ecf1f9]/82 to-[#e2eaf5]/60"
+                class="absolute inset-0 bg-gradient-to-r from-[#f4f7fd]/92 via-[#eff3fb]/76 to-[#e6ecf8]/52"
             />
             <div
-                class="absolute inset-0 bg-gradient-to-t from-[#ebf0f8]/90 via-transparent to-[#f1f5fb]/65"
+                class="absolute inset-0 bg-gradient-to-t from-[#e8edf8]/82 via-transparent to-[#f6f8fd]/60"
+            />
+            <!-- Soft wide lavender-blue light sweeping across the center & lower half -->
+            <div
+                class="absolute -left-[10%] top-[38%] h-[380px] w-[130%] -rotate-[10deg] bg-gradient-to-r from-[#b5c2e8]/34 via-[#a8b6e2]/32 to-[#9daee0]/42 blur-[96px] sm:h-[460px]"
+            />
+            <!-- Subtle lower-left & lower-right atmospheric pools -->
+            <div
+                class="absolute -bottom-24 -left-16 h-[360px] w-[540px] rounded-full bg-[#b5c3e8]/34 blur-[100px]"
             />
             <div
-                class="absolute inset-y-0 left-[6%] w-[74%] bg-[radial-gradient(#283669_1.15px,transparent_1.15px)] [mask-image:radial-gradient(ellipse_at_center,black_38%,transparent_78%)] [background-size:15px_15px] opacity-[0.14]"
+                class="absolute -right-16 -bottom-24 h-[400px] w-[600px] rounded-full bg-[#aebde5]/36 blur-[105px]"
+            />
+            <!-- Subtle dot-matrix pattern across the center -->
+            <div
+                class="absolute inset-y-0 left-[18%] w-[64%] bg-[radial-gradient(#283669_1px,transparent_1px)] [mask-image:radial-gradient(ellipse_at_center,black_38%,transparent_76%)] [background-size:14px_14px] opacity-[0.13]"
             />
         </div>
 
@@ -75,7 +88,7 @@ const { field } = useVitrineContent('hero');
                 </div>
 
                 <h1
-                    class="text-[75px] leading-[0.92] font-normal tracking-[-0.045em] transition-all delay-[380ms] duration-[1500ms] ease-[cubic-bezier(0.16,1,0.3,1)] sm:text-[112px] md:text-[138px] lg:text-[158px] xl:text-[175px]"
+                    class="text-[62px] leading-[0.93] font-normal tracking-[-0.045em] transition-all delay-[380ms] duration-[1500ms] ease-[cubic-bezier(0.16,1,0.3,1)] sm:text-[96px] md:text-[118px] lg:text-[132px] xl:text-[148px]"
                     :class="
                         isPageRevealed
                             ? 'translate-y-0 opacity-100'
@@ -163,7 +176,7 @@ const { field } = useVitrineContent('hero');
 
                 <!-- Bottom-Right Floating Partner Card -->
                 <div
-                    class="transition-all delay-[940ms] duration-[1550ms] ease-[cubic-bezier(0.16,1,0.3,1)]"
+                    class="w-full max-w-[295px] shrink-0 transition-all delay-[940ms] duration-[1550ms] ease-[cubic-bezier(0.16,1,0.3,1)] lg:mb-8"
                     :class="
                         isPageRevealed
                             ? 'translate-y-0 opacity-100'

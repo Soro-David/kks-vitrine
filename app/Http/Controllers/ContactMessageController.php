@@ -17,10 +17,25 @@ class ContactMessageController extends Controller
          *     company?: string|null,
          *     phone?: string|null,
          *     project_types: list<string>,
+         *     timeline?: string|null,
          *     budget_range?: string|null,
-         *     message: string
+         *     message?: string|null
          * } $validated */
         $validated = $request->validated();
+
+        $rawMessage = isset($validated['message']) ? trim($validated['message']) : '';
+        $timeline = isset($validated['timeline']) && trim($validated['timeline']) !== ''
+            ? trim($validated['timeline'])
+            : null;
+
+        $storedMessage = $rawMessage;
+        if ($timeline !== null) {
+            $prefix = "Échéance souhaitée : {$timeline}";
+            $storedMessage = $storedMessage !== '' ? "{$prefix}\n\n{$storedMessage}" : $prefix;
+        }
+        if ($storedMessage === '') {
+            $storedMessage = 'Demande transmise via le formulaire contact (WhatsApp).';
+        }
 
         ContactMessage::query()->create([
             'full_name' => trim($validated['full_name']),
@@ -35,7 +50,7 @@ class ContactMessageController extends Controller
             'budget_range' => isset($validated['budget_range']) && trim($validated['budget_range']) !== ''
                 ? trim($validated['budget_range'])
                 : null,
-            'message' => trim($validated['message']),
+            'message' => $storedMessage,
         ]);
 
         Inertia::flash('toast', [

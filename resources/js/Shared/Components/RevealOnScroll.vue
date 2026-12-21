@@ -73,8 +73,8 @@ const hiddenTransform = {
     <div
         ref="rootEl"
         :style="{
-            transitionDuration: `${props.duration}ms`,
-            transitionDelay: `${props.delay}ms`,
+            transitionDuration: `${Math.round(props.duration * 1.22)}ms`,
+            transitionDelay: `${Math.round(props.delay * 1.15)}ms`,
             transitionTimingFunction: 'cubic-bezier(0.16, 1, 0.3, 1)',
         }"
         :class="

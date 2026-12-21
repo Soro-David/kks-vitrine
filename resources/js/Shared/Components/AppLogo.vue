@@ -1,7 +1,5 @@
 <script setup lang="ts">
-import { usePage } from '@inertiajs/vue3';
-
-const name = usePage().props.name || 'KKS Technologies';
+const name = 'KKS-TECHNOLOGIES';
 </script>
 
 <template>

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Link, router, usePage } from '@inertiajs/vue3';
 import { ArrowUpRight, X } from '@lucide/vue';
-import { computed, onMounted, onUnmounted, ref } from 'vue';
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import { usePageReveal } from '@/Core/composables/usePageReveal';
 import { siteConfig } from '@/Core/config/site';
 import {
@@ -25,6 +25,7 @@ const isLogoFlipped = ref(false);
 
 let lastScrollY = 0;
 let scrollStopTimeout: ReturnType<typeof setTimeout> | null = null;
+let removeNavigateListener: (() => void) | null = null;
 
 const currentPath = computed(() => page.url.split(/[?#]/)[0] || '/');
 
@@ -67,8 +68,27 @@ function handleScroll() {
     }, 650);
 }
 
+function resetDockState() {
+    isMenuOpen.value = false;
+    isLogoFlipped.value = false;
+    isHovered.value = false;
+    isScrollingUp.value = false;
+    if (scrollStopTimeout) {
+        clearTimeout(scrollStopTimeout);
+        scrollStopTimeout = null;
+    }
+    if (typeof window !== 'undefined') {
+        lastScrollY = 0;
+        requestAnimationFrame(() => {
+            lastScrollY = Math.max(0, window.scrollY);
+        });
+    }
+}
+
 function toggleMenu() {
     isMenuOpen.value = !isMenuOpen.value;
+    isHovered.value = false;
+    isScrollingUp.value = false;
     if (!isMenuOpen.value) {
         isLogoFlipped.value = false;
     }
@@ -77,6 +97,8 @@ function toggleMenu() {
 function closeMenu() {
     isMenuOpen.value = false;
     isLogoFlipped.value = false;
+    isHovered.value = false;
+    isScrollingUp.value = false;
 }
 
 function handleProjectCtaClick(event: MouseEvent) {
@@ -96,8 +118,7 @@ function toggleLogoFlip() {
 
 // Clicking the center KKS logo reloads the page and triggers the splash screen animation
 function handleLogoReload() {
-    isMenuOpen.value = false;
-    isLogoFlipped.value = false;
+    resetDockState();
     window.scrollTo({ top: 0, behavior: 'smooth' });
     window.dispatchEvent(new CustomEvent('kks:trigger-splash'));
     router.visit('/', {
@@ -106,13 +127,27 @@ function handleLogoReload() {
     });
 }
 
+watch(
+    () => page.url,
+    () => {
+        resetDockState();
+    },
+);
+
 onMounted(() => {
     lastScrollY = Math.max(0, window.scrollY);
     window.addEventListener('scroll', handleScroll, { passive: true });
+    removeNavigateListener = router.on('navigate', () => {
+        resetDockState();
+    });
 });
 
 onUnmounted(() => {
     window.removeEventListener('scroll', handleScroll);
+    if (removeNavigateListener) {
+        removeNavigateListener();
+        removeNavigateListener = null;
+    }
     if (scrollStopTimeout) {
         clearTimeout(scrollStopTimeout);
     }
@@ -156,73 +191,71 @@ onUnmounted(() => {
         >
             <div
                 v-if="isMenuOpen"
-                class="pointer-events-auto mx-auto flex w-[90vw] max-w-[380px] flex-col items-center sm:w-[380px]"
-                @mouseenter="isHovered = true"
-                @mouseleave="isHovered = false"
+                class="pointer-events-auto mx-auto flex w-[90vw] max-w-[350px] flex-col items-center sm:w-[350px]"
             >
                 <!-- White Menu Card -->
                 <div
-                    class="relative w-full overflow-hidden rounded-[30px] border border-white/90 bg-white p-5 shadow-[0_30px_80px_-15px_rgba(19,27,46,0.32)] sm:p-7"
+                    class="relative max-h-[calc(100vh-104px)] w-full overflow-x-hidden overflow-y-auto rounded-[26px] border border-white/90 bg-white p-4 shadow-[0_30px_80px_-15px_rgba(19,27,46,0.32)] sm:p-5"
                 >
                     <!-- Subtle dot-matrix pattern in top-right corner of the card -->
                     <div
-                        class="pointer-events-none absolute top-0 right-0 size-32 bg-[radial-gradient(#cbd5e1_1.2px,transparent_1.2px)] [mask-image:radial-gradient(circle_at_top_right,black_30%,transparent_75%)] [background-size:11px_11px] opacity-70"
+                        class="pointer-events-none absolute top-0 right-0 size-28 bg-[radial-gradient(#cbd5e1_1.2px,transparent_1.2px)] [mask-image:radial-gradient(circle_at_top_right,black_30%,transparent_75%)] [background-size:11px_11px] opacity-70"
                     />
 
-                    <!-- Top-Right Flippable KKS Badge (Front: KKS Logo | Back: WhatsApp QR Code) -->
-                    <div class="relative z-10 flex justify-end">
-                        <div class="[perspective:800px]">
-                            <button
-                                type="button"
-                                :title="
-                                    isLogoFlipped
-                                        ? 'Cliquer pour revoir le logo KKS'
-                                        : 'Cliquer pour afficher le QR Code WhatsApp'
-                                "
-                                :aria-label="
-                                    isLogoFlipped
-                                        ? 'Afficher le logo KKS'
-                                        : 'Afficher le QR Code WhatsApp'
-                                "
-                                class="relative grid transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] [transform-style:preserve-3d] hover:scale-105 active:scale-95"
-                                :class="
-                                    isLogoFlipped
-                                        ? 'size-28 [transform:rotateY(180deg)]'
-                                        : 'size-14 [transform:rotateY(0deg)]'
-                                "
-                                @click="toggleLogoFlip"
+                    <!-- Top-Right Flippable KKS Badge (Absolute so flipping to QR Code never resizes the card) -->
+                    <div
+                        class="absolute top-4 right-4 z-20 [perspective:800px] sm:top-5 sm:right-5"
+                    >
+                        <button
+                            type="button"
+                            :title="
+                                isLogoFlipped
+                                    ? 'Cliquer pour revoir le logo KKS'
+                                    : 'Cliquer pour afficher le QR Code WhatsApp'
+                            "
+                            :aria-label="
+                                isLogoFlipped
+                                    ? 'Afficher le logo KKS'
+                                    : 'Afficher le QR Code WhatsApp'
+                            "
+                            class="relative grid transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] [transform-style:preserve-3d] hover:scale-105 active:scale-95"
+                            :class="
+                                isLogoFlipped
+                                    ? 'size-28 [transform:rotateY(180deg)]'
+                                    : 'size-11 [transform:rotateY(0deg)]'
+                            "
+                            @click="toggleLogoFlip"
+                        >
+                            <!-- Front Face of the Badge: Dark KKS Logo -->
+                            <span
+                                class="col-start-1 row-start-1 flex size-full items-center justify-center rounded-xl bg-[#0b0e17] p-1.5 shadow-[0_8px_20px_-4px_rgba(11,14,23,0.45)] [backface-visibility:hidden]"
                             >
-                                <!-- Front Face of the Badge: Dark KKS Logo -->
                                 <span
-                                    class="col-start-1 row-start-1 flex size-full items-center justify-center rounded-2xl bg-[#0b0e17] p-2 shadow-[0_8px_20px_-4px_rgba(11,14,23,0.45)] [backface-visibility:hidden]"
-                                >
-                                    <span
-                                        class="pointer-events-none absolute inset-0 rounded-2xl bg-radial from-white/25 via-transparent to-transparent opacity-80"
-                                    />
-                                    <img
-                                        src="/images/logo_KKS.png"
-                                        alt="KKS Technologies"
-                                        draggable="false"
-                                        class="relative z-10 h-9 w-auto object-contain brightness-0 invert"
-                                    />
-                                </span>
+                                    class="pointer-events-none absolute inset-0 rounded-xl bg-radial from-white/25 via-transparent to-transparent opacity-80"
+                                />
+                                <img
+                                    src="/images/logo_KKS.png"
+                                    alt="KKS Technologies"
+                                    draggable="false"
+                                    class="relative z-10 h-7 w-auto object-contain brightness-0 invert"
+                                />
+                            </span>
 
-                                <!-- Back Face of the Badge: Dynamic Scannable WhatsApp QR Code -->
-                                <span
-                                    class="col-start-1 row-start-1 flex size-full items-center justify-center rounded-2xl border border-slate-200 bg-white p-1.5 shadow-[0_10px_24px_-4px_rgba(19,27,46,0.22)] [backface-visibility:hidden] [transform:rotateY(180deg)]"
-                                >
-                                    <WhatsAppQrCode />
-                                </span>
-                            </button>
-                        </div>
+                            <!-- Back Face of the Badge: Dynamic Scannable WhatsApp QR Code -->
+                            <span
+                                class="col-start-1 row-start-1 flex size-full items-center justify-center rounded-xl border border-slate-200 bg-white p-1.5 shadow-[0_12px_28px_-4px_rgba(19,27,46,0.28)] [backface-visibility:hidden] [transform:rotateY(180deg)]"
+                            >
+                                <WhatsAppQrCode class="size-full" />
+                            </span>
+                        </button>
                     </div>
 
                     <!-- Main Large Vertical Navigation Links (full-line underline across the card on hover) -->
                     <nav
-                        class="relative z-10 -mt-2 flex w-full flex-col items-start"
+                        class="relative z-10 pt-9 flex w-full flex-col items-start"
                         aria-label="Menu principal"
                     >
-                        <ul class="flex w-full flex-col items-start space-y-1">
+                        <ul class="flex w-full flex-col items-start space-y-0.5">
                             <li
                                 v-for="item in menuLinks"
                                 :key="item.label"
@@ -230,7 +263,7 @@ onUnmounted(() => {
                             >
                                 <Link
                                     :href="item.href"
-                                    class="block w-full py-0.5 text-[25px] leading-[1.22] font-normal tracking-[-0.025em] transition-colors sm:text-[28px]"
+                                    class="block w-full py-0.5 text-[21px] leading-[1.18] font-normal tracking-[-0.025em] transition-colors sm:text-[23px]"
                                     :class="
                                         currentPath === item.href
                                             ? 'text-[#131b2e]'
@@ -248,13 +281,13 @@ onUnmounted(() => {
                     </nav>
 
                     <!-- Horizontal Divider -->
-                    <div class="my-4 h-px w-full bg-slate-200/80 sm:my-5" />
+                    <div class="my-3 h-px w-full bg-slate-200/80 sm:my-3.5" />
 
                     <!-- Two-Column Secondary Links (full column width underline on hover for each li) -->
                     <div
-                        class="grid grid-cols-2 gap-5 text-[13.5px] text-slate-500 sm:text-[14.5px]"
+                        class="grid grid-cols-2 gap-4 text-[13px] text-slate-500 sm:text-[13.5px]"
                     >
-                        <ul class="space-y-1.5">
+                        <ul class="space-y-1">
                             <li class="group relative w-full">
                                 <Link
                                     href="/conseil-support"
@@ -293,7 +326,7 @@ onUnmounted(() => {
                             </li>
                         </ul>
 
-                        <ul class="space-y-1.5">
+                        <ul class="space-y-1">
                             <li class="group relative w-full">
                                 <Link
                                     href="/a-propos"
@@ -336,7 +369,7 @@ onUnmounted(() => {
                     <!-- Bottom Full-Width Dark Navy CTA Button -->
                     <Link
                         :href="PROJECT_FORM_HREF"
-                        class="mt-5 flex h-[48px] w-full items-center justify-center gap-2 rounded-[15px] bg-[#1a2342] text-[15.5px] font-medium text-white shadow-sm transition hover:bg-[#25325e]"
+                        class="mt-3.5 flex h-[44px] w-full items-center justify-center gap-2 rounded-[14px] bg-[#1a2342] text-[14.5px] font-medium text-white shadow-sm transition hover:bg-[#25325e]"
                         @click="handleProjectCtaClick"
                     >
                         <span>Démarrer un projet</span>
@@ -348,7 +381,7 @@ onUnmounted(() => {
                 <button
                     type="button"
                     aria-label="Fermer le menu"
-                    class="mt-3.5 flex size-13 items-center justify-center self-center rounded-full bg-[#1e2640] text-white shadow-[0_14px_34px_-6px_rgba(19,27,46,0.45)] transition hover:scale-105 hover:bg-[#273254] active:scale-95"
+                    class="mt-2.5 flex size-11 items-center justify-center self-center rounded-full bg-[#1e2640] text-white shadow-[0_14px_34px_-6px_rgba(19,27,46,0.45)] transition hover:scale-105 hover:bg-[#273254] active:scale-95"
                     @click="closeMenu"
                 >
                     <X class="size-5 stroke-[1.75]" />
@@ -360,7 +393,7 @@ onUnmounted(() => {
         <div
             class="pointer-events-auto relative mx-auto flex items-center justify-center"
             :class="isMenuOpen ? 'h-0 overflow-visible' : 'h-[62px]'"
-            @mouseenter="isHovered = true"
+            @mouseenter="!isMenuOpen && (isHovered = true)"
             @mouseleave="isHovered = false"
         >
             <div

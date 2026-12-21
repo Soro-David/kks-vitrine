@@ -75,9 +75,20 @@ onUnmounted(() => {
 <template>
     <section
         ref="sectionRef"
-        class="relative overflow-hidden bg-[#edf1f8] pt-24 sm:pt-32"
+        class="relative overflow-hidden bg-gradient-to-b from-[#f3f6fc] via-[#eef2fa] to-[#e6ebf7] pt-24 sm:pt-32"
         :class="props.showBottomBar ? 'pb-10 sm:pb-12' : 'pb-36 sm:pb-44'"
     >
+        <!-- Atmospheric lavender-blue glow sweeping across the lower-center & bottom-right -->
+        <div
+            class="pointer-events-none absolute -right-[8%] -bottom-24 h-[340px] w-[78%] -rotate-[12deg] bg-gradient-to-r from-[#b8c4e7]/32 via-[#a4b3df]/50 to-[#8d9ed6]/64 blur-[92px] sm:h-[440px]"
+        />
+        <div
+            class="pointer-events-none absolute -bottom-24 left-[6%] h-[260px] w-[54%] rounded-full bg-[#bcc8e8]/30 blur-[96px]"
+        />
+        <!-- Bright airy lift in top-left -->
+        <div
+            class="pointer-events-none absolute -top-20 -left-16 h-[260px] w-[520px] rounded-full bg-white/80 blur-[80px]"
+        />
         <!-- Subtle dot-matrix background -->
         <div
             class="pointer-events-none absolute inset-0 bg-[radial-gradient(#283669_1px,transparent_1px)] [mask-image:radial-gradient(ellipse_at_center,black_30%,transparent_75%)] [background-size:16px_16px] opacity-[0.1]"
@@ -205,10 +216,10 @@ onUnmounted(() => {
 }
 
 .animate-kks-marquee-left {
-    animation: kks-marquee-left 48s linear infinite;
+    animation: kks-marquee-left 62s linear infinite;
 }
 
 .animate-kks-marquee-right {
-    animation: kks-marquee-right 54s linear infinite;
+    animation: kks-marquee-right 68s linear infinite;
 }
 </style>

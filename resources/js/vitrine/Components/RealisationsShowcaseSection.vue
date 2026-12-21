@@ -170,12 +170,10 @@ const cursorBadge = reactive({
     y: 0,
 });
 
-// Wheel-to-horizontal scroll lock state
+// Horizontal step lock state (prevents scroll listener from fighting programmatic card transitions)
 let isStepLocked = false;
-let wheelAccumulator = 0;
 let lockTimer: ReturnType<typeof setTimeout> | null = null;
 const STEP_LOCK_DURATION_MS = 620;
-const WHEEL_THRESHOLD = 42;
 
 const filteredProjects = computed(() => {
     if (activeFilter.value === 'tous') {
@@ -229,7 +227,6 @@ function triggerCardStep(nextIndex: number) {
     }
 
     isStepLocked = true;
-    wheelAccumulator = 0;
     activeIndex.value = clamped;
     scrollToCard(clamped, 'smooth');
 
@@ -238,7 +235,6 @@ function triggerCardStep(nextIndex: number) {
     }
     lockTimer = setTimeout(() => {
         isStepLocked = false;
-        wheelAccumulator = 0;
     }, STEP_LOCK_DURATION_MS);
 }
 
@@ -363,70 +359,6 @@ function stepForwardOrLoop() {
     }
 }
 
-function handleWheel(event: WheelEvent) {
-    if (!sectionRef.value || !trackRef.value || window.innerWidth < 768) {
-        return;
-    }
-
-    const rect = sectionRef.value.getBoundingClientRect();
-    // Activate horizontal wheel conversion when the section fills the viewport
-    const isInHorizontalZone =
-        rect.top <= 90 && rect.bottom >= window.innerHeight - 90;
-
-    if (!isInHorizontalZone) {
-        wheelAccumulator = 0;
-        return;
-    }
-
-    // Support both vertical wheel (deltaY) and horizontal trackpad swipe (deltaX)
-    const primaryDelta =
-        Math.abs(event.deltaX) > Math.abs(event.deltaY)
-            ? event.deltaX
-            : event.deltaY;
-
-    if (Math.abs(primaryDelta) < 2) {
-        return;
-    }
-
-    const goingRight = primaryDelta > 0;
-    const goingLeft = primaryDelta < 0;
-    const lastIndex = filteredProjects.value.length - 1;
-
-    // If the user is driving a native horizontal trackpad swipe (deltaX), let the container scroll naturally left/right
-    if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) {
-        return;
-    }
-
-    // When on the first card (Projet 01) and scrolling UP, allow natural vertical scroll back to Hero (Screen 1)
-    if (goingLeft && activeIndex.value === 0 && !isStepLocked) {
-        return;
-    }
-
-    // When on the last card (Projet 06) and scrolling DOWN, allow natural vertical scroll down to Screen 8 (Marquee CTA)
-    if (goingRight && activeIndex.value >= lastIndex && !isStepLocked) {
-        return;
-    }
-
-    // Otherwise intercept vertical wheel to scroll horizontally from left to right or right to left
-    event.preventDefault();
-
-    if (isStepLocked) {
-        return;
-    }
-
-    wheelAccumulator += primaryDelta;
-
-    if (Math.abs(wheelAccumulator) >= WHEEL_THRESHOLD) {
-        const nextIndex =
-            wheelAccumulator > 0
-                ? Math.min(lastIndex, activeIndex.value + 1)
-                : Math.max(0, activeIndex.value - 1);
-
-        wheelAccumulator = 0;
-        triggerCardStep(nextIndex);
-    }
-}
-
 function handleKeydown(event: KeyboardEvent) {
     if (!sectionRef.value) {
         return;
@@ -452,7 +384,6 @@ function handleKeydown(event: KeyboardEvent) {
 }
 
 onMounted(() => {
-    window.addEventListener('wheel', handleWheel, { passive: false });
     window.addEventListener('keydown', handleKeydown);
     window.addEventListener('mouseup', stopDragging);
 });
@@ -462,7 +393,6 @@ onUnmounted(() => {
         clearTimeout(lockTimer);
     }
     document.body.classList.remove('kks-hide-cursor');
-    window.removeEventListener('wheel', handleWheel);
     window.removeEventListener('keydown', handleKeydown);
     window.removeEventListener('mouseup', stopDragging);
 });

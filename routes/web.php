@@ -8,6 +8,7 @@ use App\Http\Controllers\ContactMessageController;
 use App\Http\Controllers\VitrinePageController;
 use App\Http\Controllers\WhatsappQrController;
 use Illuminate\Support\Facades\Route;
+use Inertia\Inertia;
 
 /*
 |--------------------------------------------------------------------------
@@ -68,3 +69,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
 });
 
 require __DIR__.'/settings.php';
+
+Route::fallback(function () {
+    return Inertia::render('vitrine/NotFound')
+        ->toResponse(request())
+        ->setStatusCode(404);
+});
